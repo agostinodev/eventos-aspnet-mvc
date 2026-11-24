@@ -12,5 +12,7 @@ namespace Eventos.Data.Entidades
         public string NombreEvento { get; set; } = "";
         public DateTime FechaEvento { get; set; }
 
+        public int IdUsuario { get; set; }
+
     }
 }

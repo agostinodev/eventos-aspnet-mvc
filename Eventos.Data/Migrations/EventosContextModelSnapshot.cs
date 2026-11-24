@@ -33,6 +33,9 @@ namespace Eventos.Data.Migrations
                     b.Property<DateTime>("FechaEvento")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("IdUsuario")
+                        .HasColumnType("int");
+
                     b.Property<string>("NombreEvento")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -40,6 +43,172 @@ namespace Eventos.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Eventos");
+                });
+
+            modelBuilder.Entity("Eventos.Data.Modelos.Accion", b =>
+                {
+                    b.Property<int>("IdAccion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdAccion"));
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("IdAccion");
+
+                    b.ToTable("Acciones");
+                });
+
+            modelBuilder.Entity("Eventos.Data.Modelos.Rol", b =>
+                {
+                    b.Property<int>("IdRol")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdRol"));
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("IdRol");
+
+                    b.ToTable("Roles");
+                });
+
+            modelBuilder.Entity("Eventos.Data.Modelos.RolAccion", b =>
+                {
+                    b.Property<int>("IdRolAccion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdRolAccion"));
+
+                    b.Property<int>("AccionIdAccion")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdAccion")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdRol")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RolIdRol")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdRolAccion");
+
+                    b.HasIndex("AccionIdAccion");
+
+                    b.HasIndex("RolIdRol");
+
+                    b.ToTable("RolesAcciones");
+                });
+
+            modelBuilder.Entity("Eventos.Data.Modelos.Usuario", b =>
+                {
+                    b.Property<int>("IdPersona")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdPersona"));
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("FechaAlta")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("IdPersona");
+
+                    b.ToTable("Usuarios");
+                });
+
+            modelBuilder.Entity("Eventos.Data.Modelos.UsuarioRol", b =>
+                {
+                    b.Property<int>("IdUsuarioRol")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdUsuarioRol"));
+
+                    b.Property<int>("IdRol")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdUsuario")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RolIdRol")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UsuarioIdPersona")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdUsuarioRol");
+
+                    b.HasIndex("RolIdRol");
+
+                    b.HasIndex("UsuarioIdPersona");
+
+                    b.ToTable("UsuariosRoles");
+                });
+
+            modelBuilder.Entity("Eventos.Data.Modelos.RolAccion", b =>
+                {
+                    b.HasOne("Eventos.Data.Modelos.Accion", "Accion")
+                        .WithMany()
+                        .HasForeignKey("AccionIdAccion")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Eventos.Data.Modelos.Rol", "Rol")
+                        .WithMany("RolesAcciones")
+                        .HasForeignKey("RolIdRol")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Accion");
+
+                    b.Navigation("Rol");
+                });
+
+            modelBuilder.Entity("Eventos.Data.Modelos.UsuarioRol", b =>
+                {
+                    b.HasOne("Eventos.Data.Modelos.Rol", "Rol")
+                        .WithMany()
+                        .HasForeignKey("RolIdRol")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Eventos.Data.Modelos.Usuario", "Usuario")
+                        .WithMany("UsuarioRoles")
+                        .HasForeignKey("UsuarioIdPersona")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Rol");
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Eventos.Data.Modelos.Rol", b =>
+                {
+                    b.Navigation("RolesAcciones");
+                });
+
+            modelBuilder.Entity("Eventos.Data.Modelos.Usuario", b =>
+                {
+                    b.Navigation("UsuarioRoles");
                 });
 #pragma warning restore 612, 618
         }

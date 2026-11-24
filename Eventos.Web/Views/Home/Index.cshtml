@@ -4,4 +4,27 @@
 
 <div class="text-center">
     <h1 class="display-4">Bienvenidos</h1>
+
+    @if (User.Identity != null && User.Identity.IsAuthenticated)
+    {
+        <p class="mt-3">
+            Usuario: @User.Identity.Name
+        </p>
+
+        <h5>Permisos:</h5>
+
+        <ul class="list-unstyled">
+            @foreach (var claim in User.Claims)
+            {
+                if (claim.Type == "Permiso")
+                {
+                    <li>@claim.Value</li>
+                }
+            }
+        </ul>
+    }
+    else
+    {
+        <p class="mt-3">No hay usuario autenticado.</p>
+    }
 </div>

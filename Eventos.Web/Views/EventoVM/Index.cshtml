@@ -1,38 +1,95 @@
 @model IEnumerable<Eventos.Web.Models.EventoVM>
 
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
+
 @{
     ViewData["Title"] = "Index";
+
+    var puedeCrear = await AuthorizationService.AuthorizeAsync(
+        User,
+        "Eventos.Crear");
+
+    var puedeEditar = await AuthorizationService.AuthorizeAsync(
+        User,
+        "Eventos.Editar");
+
+    var puedeEliminar = await AuthorizationService.AuthorizeAsync(
+        User,
+        "Eventos.Eliminar");
 }
 
 <h1>Eventos</h1>
+
+@if (puedeCrear.Succeeded)
+{
+    <p>
+        <a asp-action="Create" class="btn btn-primary">
+            Crear evento
+        </a>
+    </p>
+}
 
 <table class="table">
     <thead>
         <tr>
             <th>
-               Nombre del evento
+                Nombre del evento
             </th>
+
             <th>
-               Fecha del evento
+                Fecha del evento
             </th>
-            <th></th>
+
+            <th>
+                Acciones
+            </th>
         </tr>
     </thead>
+
     <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.NombreEvento)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.FechaEvento)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id">Editar</a> |
-                <a asp-action="Details" asp-route-id="@item.Id">Detalle</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Borrar</a>
-            </td>
-        </tr>
-}
+
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(model => item.NombreEvento)
+                </td>
+
+                <td>
+                    @Html.DisplayFor(model => item.FechaEvento)
+                </td>
+
+                <td>
+
+                    @if (puedeEditar.Succeeded)
+                    {
+                        <a asp-action="Edit"
+                           asp-route-id="@item.Id">
+                            Editar
+                        </a>
+
+                        <span> | </span>
+                    }
+
+                    <a asp-action="Details"
+                       asp-route-id="@item.Id">
+                        Detalle
+                    </a>
+
+                    @if (puedeEliminar.Succeeded)
+                    {
+                        <span> | </span>
+
+                        <a asp-action="Delete"
+                           asp-route-id="@item.Id">
+                            Borrar
+                        </a>
+                    }
+
+                </td>
+            </tr>
+        }
+
     </tbody>
 </table>
