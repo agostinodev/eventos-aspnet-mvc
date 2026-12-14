@@ -1,6 +1,5 @@
 using Eventos.Data.Entidades;
 using Eventos.Data.Repositorios;
-using Eventos.Web.Autorizacion;
 using Eventos.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -8,18 +7,13 @@ using Microsoft.AspNetCore.Mvc;
 public class EventoVMController : Controller
 {
     private readonly IEventoRepository _eventoRepository;
-    private readonly IAuthorizationService _authorizationService;
 
-    public EventoVMController(
-        IEventoRepository eventoRepository,
-        IAuthorizationService authorizationService)
+    public EventoVMController(IEventoRepository eventoRepository)
     {
         _eventoRepository = eventoRepository;
-        _authorizationService = authorizationService;
     }
 
 
-    // LEER EVENTOS
     [Authorize(Policy = "Eventos.Leer")]
     public ActionResult Index()
     {
@@ -30,14 +24,12 @@ public class EventoVMController : Controller
             Id = e.Id,
             NombreEvento = e.NombreEvento,
             FechaEvento = e.FechaEvento
-
         }).ToList();
 
         return View(eventos);
     }
 
 
-    // CREAR EVENTO - GET
     [Authorize(Policy = "Eventos.Crear")]
     [HttpGet]
     public ActionResult Create()
@@ -46,25 +38,14 @@ public class EventoVMController : Controller
     }
 
 
-    // CREAR EVENTO - POST
     [Authorize(Policy = "Eventos.Crear")]
     [HttpPost]
     public ActionResult Create(EventoVM evento)
     {
-        var idUsuarioClaim = User.FindFirst("IdUsuario")?.Value;
-
-        if (idUsuarioClaim == null)
-        {
-            return Forbid();
-        }
-
-        int idUsuario = int.Parse(idUsuarioClaim);
-
         Evento nuevoEvento = new Evento
         {
             NombreEvento = evento.NombreEvento,
-            FechaEvento = evento.FechaEvento,
-            IdUsuario = idUsuario
+            FechaEvento = evento.FechaEvento
         };
 
         _eventoRepository.AgregarEvento(nuevoEvento);
@@ -73,7 +54,6 @@ public class EventoVMController : Controller
     }
 
 
-    // VER DETALLE
     [Authorize(Policy = "Eventos.Leer")]
     public ActionResult Details(int id)
     {
@@ -96,10 +76,9 @@ public class EventoVMController : Controller
     }
 
 
-    // EDITAR EVENTO - GET
     [Authorize(Policy = "Eventos.Editar")]
     [HttpGet]
-    public async Task<IActionResult> Edit(int id)
+    public ActionResult Edit(int id)
     {
         Evento? eventoDb =
             _eventoRepository.ObtenerEventoPorId(id);
@@ -107,17 +86,6 @@ public class EventoVMController : Controller
         if (eventoDb == null)
         {
             return NotFound();
-        }
-
-        var autorizacion =
-            await _authorizationService.AuthorizeAsync(
-                User,
-                eventoDb,
-                new EsPropietarioEventoRequirement());
-
-        if (!autorizacion.Succeeded)
-        {
-            return Forbid();
         }
 
         EventoVM evento = new EventoVM
@@ -131,10 +99,9 @@ public class EventoVMController : Controller
     }
 
 
-    // EDITAR EVENTO - POST
     [Authorize(Policy = "Eventos.Editar")]
     [HttpPost]
-    public async Task<IActionResult> Edit(EventoVM evento)
+    public ActionResult Edit(EventoVM evento)
     {
         Evento? eventoDb =
             _eventoRepository.ObtenerEventoPorId(evento.Id);
@@ -142,17 +109,6 @@ public class EventoVMController : Controller
         if (eventoDb == null)
         {
             return NotFound();
-        }
-
-        var autorizacion =
-            await _authorizationService.AuthorizeAsync(
-                User,
-                eventoDb,
-                new EsPropietarioEventoRequirement());
-
-        if (!autorizacion.Succeeded)
-        {
-            return Forbid();
         }
 
         eventoDb.NombreEvento = evento.NombreEvento;
@@ -164,10 +120,9 @@ public class EventoVMController : Controller
     }
 
 
-    // ELIMINAR EVENTO - GET
     [Authorize(Policy = "Eventos.Eliminar")]
     [HttpGet]
-    public async Task<IActionResult> Delete(int id)
+    public ActionResult Delete(int id)
     {
         Evento? eventoDb =
             _eventoRepository.ObtenerEventoPorId(id);
@@ -175,17 +130,6 @@ public class EventoVMController : Controller
         if (eventoDb == null)
         {
             return NotFound();
-        }
-
-        var autorizacion =
-            await _authorizationService.AuthorizeAsync(
-                User,
-                eventoDb,
-                new EsPropietarioEventoRequirement());
-
-        if (!autorizacion.Succeeded)
-        {
-            return Forbid();
         }
 
         EventoVM evento = new EventoVM
@@ -199,30 +143,10 @@ public class EventoVMController : Controller
     }
 
 
-    // ELIMINAR EVENTO - POST
     [Authorize(Policy = "Eventos.Eliminar")]
     [HttpPost]
-    public async Task<IActionResult> Delete(EventoVM evento)
+    public ActionResult Delete(EventoVM evento)
     {
-        Evento? eventoDb =
-            _eventoRepository.ObtenerEventoPorId(evento.Id);
-
-        if (eventoDb == null)
-        {
-            return NotFound();
-        }
-
-        var autorizacion =
-            await _authorizationService.AuthorizeAsync(
-                User,
-                eventoDb,
-                new EsPropietarioEventoRequirement());
-
-        if (!autorizacion.Succeeded)
-        {
-            return Forbid();
-        }
-
         _eventoRepository.BorrarEvento(evento.Id);
 
         return RedirectToAction("Index");
